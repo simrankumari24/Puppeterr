@@ -6,8 +6,43 @@ const {
   chunkTextForSummary,
   sanitizeTextForCaptchaScan,
   chunkTextStructurally,
-  summarizeLargeDocument
+  summarizeLargeDocument,
+  isValidModelIdentifier,
+  isChatTextModel,
+  normalizeModelCatalogEntries,
+  ensureCompleteDiagnosticSummary
 } = require('../modelTextUtils');
+
+test('model identifiers require a provider/model shape', () => {
+  assert.equal(isValidModelIdentifier('AssemblyAI Universal-3 Pro'), false);
+  assert.equal(isValidModelIdentifier('anthropic/claude-opus-4.8'), true);
+  assert.equal(isValidModelIdentifier('@cf/zai-org/glm-5.3'), true);
+});
+
+test('catalog display names are not used as model ids', () => {
+  const catalog = normalizeModelCatalogEntries({
+    result: {
+      models: [
+        { name: 'AssemblyAI Universal-3 Pro', type: 'audio', task: 'automatic-speech-recognition' },
+        { id: 'assemblyai/universal-3-pro', name: 'AssemblyAI Universal-3 Pro', type: 'audio' },
+        { id: '@cf/zai-org/glm-5.3', name: 'GLM 5.3', type: 'text' }
+      ]
+    }
+  });
+
+  assert.deepEqual(catalog.map(item => item.id), [
+    'assemblyai/universal-3-pro',
+    '@cf/zai-org/glm-5.3'
+  ]);
+  assert.equal(isChatTextModel(catalog[0]), false);
+  assert.equal(isChatTextModel(catalog[1]), true);
+});
+
+test('incomplete diagnostic summaries use a complete fallback', () => {
+  const fallback = 'The agent is recovering from an internal issue. Suggest retrying.';
+  assert.equal(ensureCompleteDiagnosticSummary('The planning service returned an empty', fallback), fallback);
+  assert.equal(ensureCompleteDiagnosticSummary('The planning service recovered.', fallback), 'The planning service recovered.');
+});
 
 test('resolveChatWriteUserId prefers the explicit user id', () => {
   assert.equal(resolveChatWriteUserId('user-2', 'user-1'), 'user-2');

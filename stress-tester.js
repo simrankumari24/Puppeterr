@@ -24,7 +24,7 @@ const AUTH_EMAIL = String(process.env.PUPPETERR_EMAIL || process.env.PUPPETERR_U
 const AUTH_PASSWORD = String(process.env.PUPPETERR_PASSWORD || "").trim();
 const CF_API_TOKEN = String(process.env.CF_API_TOKEN || "").trim();
 const CF_ACCOUNT_ID = String(process.env.CF_ACCOUNT_ID || "").trim();
-const STRESS_TESTER_PROMPT_MODEL = "@cf/zai-org/glm-5.2";
+const STRESS_TESTER_PROMPT_MODEL = "@cf/zai-org/glm-5.3";
 const MODEL_CACHE_MS = 15 * 60 * 1000;
 
 // "bank"     -> fixed, ordered, no-repeat 50-prompt benchmark set (default; deterministic, no tampering)

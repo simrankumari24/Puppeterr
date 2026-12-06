@@ -1,0 +1,6 @@
+2026/12/06-16:50:22.548 3f71 Reusing MANIFEST /workspaces/Puppeterr/.puppeterr-profile/Default/Local Storage/leveldb/MANIFEST-000001
+2026/12/06-16:50:22.557 3f71 Recovering log #32
+2026/12/06-16:50:22.557 3f71 Reusing old log /workspaces/Puppeterr/.puppeterr-profile/Default/Local Storage/leveldb/000032.log 
+2026/12/06-16:58:02.310 3f71 Level-0 table #36: started
+2026/12/06-16:58:02.426 3f71 Level-0 table #36: 489686 bytes OK
+2026/12/06-16:58:02.445 3f71 Delete type=0 #32

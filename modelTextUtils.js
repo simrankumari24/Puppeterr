@@ -1,8 +1,61 @@
 const MAX_MODEL_INPUT_CHARS = 30000;
 const CAPTCHA_TEXT_SCAN_LIMIT = 6000;
 
+function isValidModelIdentifier(value) {
+  const modelId = String(value || "").trim();
+  if (!modelId) return false;
+  if (modelId.startsWith("@cf/")) {
+    return /^@cf\/[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/i.test(modelId);
+  }
+  return /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/i.test(modelId);
+}
+
+function isChatTextModel(model = {}) {
+  if (!isValidModelIdentifier(model?.id)) return false;
+  const text = [
+    model.id,
+    model.name,
+    model.type,
+    model.description,
+    ...(Array.isArray(model.capabilities) ? model.capabilities : []),
+    ...(Array.isArray(model.tags) ? model.tags : [])
+  ].filter(Boolean).join(" ").toLowerCase();
+
+  return !/\b(audio|speech|transcription|transcribe|tts|video|embedding|reranker|image[- ]?generation|text[- ]?to[- ]?image)\b/.test(text);
+}
+
+function normalizeModelCatalogEntries(data) {
+  const source = data?.result?.models || data?.result || data?.models || data;
+  if (!Array.isArray(source)) return [];
+
+  return source.map(item => {
+    const id = String(item?.id || item?.slug || item?.model || "").trim();
+    const name = String(item?.name || item?.id || item?.slug || item?.model || id).trim();
+    if (!isValidModelIdentifier(id)) return null;
+
+    return {
+      id,
+      name,
+      type: item?.type || item?.task || item?.source || "",
+      description: item?.description || item?.summary || "",
+      metadata: item?.metadata && typeof item.metadata === "object" ? item.metadata : {},
+      tags: Array.isArray(item.tags) ? item.tags : [],
+      capabilities: Array.isArray(item.capabilities)
+        ? item.capabilities
+        : Array.isArray(item.tags)
+          ? item.tags
+          : []
+    };
+  }).filter(Boolean);
+}
+
 function normalizeTextForModelInput(value) {
   return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function ensureCompleteDiagnosticSummary(value, fallback) {
+  const summary = String(value || "").trim();
+  return /[.!?]["')\]]?$/.test(summary) ? summary : String(fallback || "").trim();
 }
 
 function chunkTextForSummary(rawText, chunkSize = 12000) {
@@ -208,6 +261,10 @@ async function summarizeLargeDocument(text, options = {}) {
 module.exports = {
   MAX_MODEL_INPUT_CHARS,
   CAPTCHA_TEXT_SCAN_LIMIT,
+  isValidModelIdentifier,
+  isChatTextModel,
+  normalizeModelCatalogEntries,
+  ensureCompleteDiagnosticSummary,
   normalizeTextForModelInput,
   chunkTextForSummary,
   sanitizeTextForCaptchaScan,

@@ -11,6 +11,6 @@
 # id: @cf/black-forest-labs/flux-2-klein-9b
 
 @cf/qwen/qwen3-30b-a3b-fp8
-@cf/zai-org/glm-5.2
+@cf/zai-org/glm-5.3
 @cf/meta/llama-3.2-11b-vision-instruct
 anthropic/claude-opus-4.8
